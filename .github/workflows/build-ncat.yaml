@@ -38,7 +38,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential git libssl-dev
+          sudo apt-get install -y build-essential git libssl-dev libpcap-dev libdbus-1-dev
 
       - name: Clone source code
         run: |
@@ -51,13 +51,13 @@ jobs:
           make distclean || true
           
           if [ "${{ inputs.static }}" = "true" ]; then
-            ./configure --without-zenmap --without-ndiff --without-nping \
-                        --with-libpcap=included --enable-static
-            make build-ncat LDFLAGS="-static"
+            ./configure --without-zenmap --without-ndiff --without-nping --enable-static --with-libpcap=included
+            make build-ncat LDFLAGS="-static $(pwd)/libpcap/libpcap.a"
           else
             ./configure --without-zenmap --without-ndiff --without-nping
             make build-ncat
           fi
+
           ./ncat/ncat --version
 
       - name: Upload build artifacts
