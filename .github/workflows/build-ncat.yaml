@@ -24,35 +24,36 @@ on:
 
 jobs:
   build:
-    name: Build ncat-${{inputs.ncat_version}}-${{ matrix.arch }} (${{inputs.runner_version}})
+    name: Build ncat-${{ inputs.ncat_version }}-${{ matrix.arch }}${{ inputs.static == true && '-static' || '' }} (${{inputs.runner_version}})
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
         include:
-          - os: ubuntu-${{inputs.runner_version}}
+          - os: ubuntu-${{ inputs.runner_version }}
             arch: amd64
-          - os: ubuntu-${{inputs.runner_version}}-arm
+          - os: ubuntu-${{ inputs.runner_version }}-arm
             arch: arm64
 
     steps:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential git libssl-dev libpcap-dev libdbus-1-dev
+          sudo apt-get install -y build-essential git libssl-dev libpcap-dev
 
       - name: Clone source code
         run: |
-          git clone --depth 1 -b "${{inputs.ncat_version}}" https://github.com/nmap/nmap.git
+          git clone --depth 1 -b "${{ inputs.ncat_version }}" https://github.com/nmap/nmap.git
 
       - name: Compile ncat
         run: |
           cd nmap
           # Clean previous configuration
-          make distclean || true
-          
+          make distclean 2>/dev/null || true
+          unset CFLAGS CPPFLAGS LDFLAGS
+
           if [ "${{ inputs.static }}" = "true" ]; then
-            ./configure --without-zenmap --without-ndiff --without-nping --enable-static --with-libpcap=included
-            make build-ncat LDFLAGS="-static $(pwd)/libpcap/libpcap.a"
+            ./configure --without-zenmap --without-ndiff --without-nping --enable-static --with-libpcap=included --disable-dbus --disable-rdma
+            make build-ncat
           else
             ./configure --without-zenmap --without-ndiff --without-nping
             make build-ncat
@@ -63,7 +64,7 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: ncat-${{inputs.ncat_version}}-${{ matrix.arch }}
+          name: ncat-${{inputs.ncat_version}}-${{ matrix.arch }}${{ inputs.static == true && '-static' || '' }}
           path: |
             nmap/ncat/ncat
           if-no-files-found: error
