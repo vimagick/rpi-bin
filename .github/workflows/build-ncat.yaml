@@ -38,7 +38,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential git libssl-dev
+          sudo apt-get install -y build-essential git libssl-dev libpcap-dev
 
       - name: Clone source code
         run: |
