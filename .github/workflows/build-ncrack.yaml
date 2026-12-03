@@ -1,0 +1,53 @@
+name: Build ncrack
+
+on:
+  workflow_dispatch:
+    inputs:
+      ncrack_version:
+        description: 'ncrack version'
+        required: true
+        default: 'master'
+      runner_version:
+        description: 'runner version'
+        required: true
+        default: '26.04'
+        type: choice
+        options:
+          - '26.04'
+          - '24.04'
+          - '22.04'
+
+jobs:
+  build:
+    name: Build ncrack-${{inputs.ncrack_version}}-${{ matrix.arch }} (${{inputs.runner_version}})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-${{inputs.runner_version}}
+            arch: amd64
+          - os: ubuntu-${{inputs.runner_version}}-arm
+            arch: arm64
+
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git libssl-dev
+
+      - name: Clone source code
+        run: |
+          git clone --depth 1 -b "${{inputs.ncrack_version}}" https://github.com/nmap/ncrack.git
+
+      - name: Compile ncrack
+        run: |
+          cd ncrack
+          ./configure
+          make
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ncrack-${{inputs.ncrack_version}}-${{ matrix.arch }}
+          path: ncrack/ncrack
+          if-no-files-found: error
