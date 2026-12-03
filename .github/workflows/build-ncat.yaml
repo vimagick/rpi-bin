@@ -1,0 +1,65 @@
+name: Build ncat
+
+on:
+  workflow_dispatch:
+    inputs:
+      ncat_version:
+        description: 'ncat version'
+        required: true
+        default: 'master'
+      runner_version:
+        description: 'runner version'
+        required: true
+        default: '26.04'
+        type: choice
+        options:
+          - '26.04'
+          - '24.04'
+          - '22.04'
+      static:
+        description: 'Build static binary'
+        required: true
+        default: false
+        type: boolean
+
+jobs:
+  build:
+    name: Build ncat-${{inputs.ncat_version}}-${{ matrix.arch }} (${{inputs.runner_version}})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-${{inputs.runner_version}}
+            arch: amd64
+          - os: ubuntu-${{inputs.runner_version}}-arm
+            arch: arm64
+
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git libssl-dev
+
+      - name: Clone source code
+        run: |
+          git clone --depth 1 -b "${{inputs.ncat_version}}" https://github.com/nmap/nmap.git
+
+      - name: Compile ncat
+        run: |
+          cd nmap
+          if [ "${{ inputs.static }}" = "true" ]; then
+            ./configure --without-zenmap --without-ndiff --without-nping --enable-static
+            make build-ncat LDFLAGS="-static"
+          else
+            ./configure --without-zenmap --without-ndiff --without-nping
+            make build-ncat
+          fi
+          ./ncat/ncat -V
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ncat-${{inputs.ncat_version}}-${{ matrix.arch }}
+          path: |
+            nmap/ncat/ncat
+          if-no-files-found: error
