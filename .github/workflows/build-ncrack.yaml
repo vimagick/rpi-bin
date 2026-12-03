@@ -44,10 +44,13 @@ jobs:
           cd ncrack
           ./configure --without-zlib-version-check
           make
+          ./ncrack -V
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7
         with:
           name: ncrack-${{inputs.ncrack_version}}-${{ matrix.arch }}
-          path: ncrack/ncrack
+          path: |
+            ncrack/ncrack
+            ncrack/ncrack-services
           if-no-files-found: error
