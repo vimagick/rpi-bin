@@ -58,7 +58,7 @@ jobs:
             ./configure --without-zenmap --without-ndiff --without-nping
             make build-ncat
           fi
-          ./ncat/ncat -V
+          ./ncat/ncat --version
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7
