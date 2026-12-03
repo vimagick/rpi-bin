@@ -59,6 +59,7 @@ jobs:
             make build-ncat
           fi
 
+          strip ./ncat/ncat
           ./ncat/ncat --version
 
       - name: Upload build artifacts
