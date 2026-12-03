@@ -42,7 +42,7 @@ jobs:
       - name: Compile ncrack
         run: |
           cd ncrack
-          ./configure
+          ./configure --without-zlib-version-check
           make
 
       - name: Upload build artifacts
