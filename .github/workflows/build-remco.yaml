@@ -6,7 +6,7 @@ on:
       version:
         description: 'remco version'
         required: true
-        default: 'v0.12.6'
+        default: 'v0.13.0'
         type: string
       go_version:
         description: 'Go version'
@@ -104,7 +104,7 @@ jobs:
           file dist/remco-${{ inputs.version }}-darwin-universal
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: remco-${{ inputs.version }}-darwin-universal
           path: dist/remco-${{ inputs.version }}-darwin-universal
