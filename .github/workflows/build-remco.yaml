@@ -17,6 +17,16 @@ on:
           - '1.27'
           - '1.26'
           - '1.25'
+          - '1.24'
+      macos_version:
+        description: 'macos version'
+        required: true
+        default: '11.3'
+        type: choice
+        options:
+          - '12.0'
+          - '11.3'
+          - '11.0'
 
 jobs:
   build:
@@ -53,6 +63,9 @@ jobs:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
           CGO_ENABLED: '0'
+          MACOSX_DEPLOYMENT_TARGET: "${{ inputs.macos_version }}"
+          CGO_CFLAGS: "-mmacosx-version-min=${{ inputs.macos_version }}"
+          CGO_LDFLAGS: "-mmacosx-version-min=${{ inputs.macos_version }}"
         run: |
           echo "Building remco ${{ inputs.version }} for ${{ matrix.goos }}/${{ matrix.goarch }} with Go ${{ inputs.go_version }}"
           mkdir -p src dist
