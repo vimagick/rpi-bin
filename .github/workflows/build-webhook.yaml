@@ -3,6 +3,14 @@ name: Build webhook
 on:
   workflow_dispatch:
     inputs:
+      github_repo:
+        description: 'Github repo'
+        required: true
+        default: adnanh/webhook
+        type: choice
+        options:
+          - adnanh/webhook
+          - vimagick/webhook
       go_version:
         description: 'Go version'
         required: true
@@ -21,7 +29,7 @@ on:
       webhook_version:
         description: 'webhook version'
         required: true
-        default: '2.8.3'
+        default: 'master'
         type: string
       ubuntu_version:
         description: 'Ubuntu version'
@@ -61,7 +69,7 @@ jobs:
           mkdir -p src
           cd src
           git clone --depth 1 --branch "${{ inputs.webhook_version }}" \
-            https://github.com/adnanh/webhook.git
+            https://github.com/${{ inputs.github_repo }}.git
           cd webhook
           git log -1 --oneline
 
@@ -82,7 +90,7 @@ jobs:
             -ldflags '-s -extld ld -extldflags -static' \
             -a -x \
             -o "../../dist/${output}" \
-            github.com/adnanh/webhook
+            github.com/${{ inputs.github_repo }}
           ls -lh "../../dist/${output}"
 
       - name: Upload artifact
