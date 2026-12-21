@@ -90,11 +90,11 @@ jobs:
             -ldflags '-s -extld ld -extldflags -static' \
             -a -x \
             -o "../../dist/${output}" \
-            github.com/${{ inputs.github_repo }}
+            github.com/adnanh/webhook
           ls -lh "../../dist/${output}"
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: webhook-${{ inputs.webhook_version }}-${{ matrix.os }}-${{ matrix.arch }}
           path: dist/webhook-${{ inputs.webhook_version }}-${{ matrix.os }}-${{ matrix.arch }}*
@@ -139,7 +139,7 @@ jobs:
           "dist/webhook-${{ inputs.webhook_version }}-darwin-universal" -version || true
 
       - name: Upload universal binary
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: webhook-${{ inputs.webhook_version }}-darwin-universal
           path: dist/webhook-${{ inputs.webhook_version }}-darwin-universal
