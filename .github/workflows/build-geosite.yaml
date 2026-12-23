@@ -12,15 +12,31 @@ on:
           - '26.04'
           - '24.04'
           - '22.04'
+      go_version:
+        description: 'Go version'
+        required: true
+        default: '1.26.10'
+        type: string
+
 jobs:
   build:
-    name: Build geosite on ubuntu-${{ inputs.ubuntu_version }}
-    runs-on: ubuntu-${{ inputs.ubuntu_version }}
+    name: Build ${{ matrix.arch }} (ubuntu-${{ inputs.ubuntu_version }}, go-${{ inputs.go_version }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-${{ inputs.ubuntu_version }}
+            target: x86_64-unknown-linux-gnu
+          - arch: arm64
+            runner: ubuntu-${{ inputs.ubuntu_version }}-arm
+            target: aarch64-unknown-linux-gnu
     steps:
       - name: Setup Go
         uses: actions/setup-go@v6
         with:
-          go-version: '1.26.10'
+          go-version: ${{ inputs.go_version }}
 
       - name: Download minimal source with wget
         run: |
@@ -48,5 +64,5 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: geosite
+          name: geosite-${{ matrix.arch }}
           path: geosite
