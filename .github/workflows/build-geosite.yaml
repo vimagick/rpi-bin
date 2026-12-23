@@ -60,11 +60,11 @@ jobs:
         run: |
           ls -lh geosite
           ./geosite --help || true
+          mv geosite geosite-${{ matrix.arch }}
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: geosite-${{ matrix.arch }}
-          path: geosite
-          compression-level: 0
+          path: geosite-${{ matrix.arch }}
+          archive: false
           if-no-files-found: error
