@@ -1,0 +1,52 @@
+name: Build geosite
+
+on:
+  workflow_dispatch:
+    inputs:
+      ubuntu_version:
+        description: 'Ubuntu runner version'
+        required: true
+        default: '26.04'
+        type: choice
+        options:
+          - '26.04'
+          - '24.04'
+          - '22.04'
+jobs:
+  build:
+    name: Build geosite on ubuntu-${{ inputs.ubuntu_version }}
+    runs-on: ubuntu-${{ inputs.ubuntu_version }}
+    steps:
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: '1.26.10'
+
+      - name: Download minimal source with wget
+        run: |
+          BASE="https://raw.githubusercontent.com/v2fly/domain-list-community/master"
+          mkdir -p internal/dlc
+          wget -q "$BASE/main.go" -O main.go
+          wget -q "$BASE/go.mod" -O go.mod
+          wget -q "$BASE/go.sum" -O go.sum
+          wget -q "$BASE/internal/dlc/dlc.go" -O internal/dlc/dlc.go
+
+      - name: Verify downloaded files
+        run: |
+          ls -la main.go go.mod go.sum internal/dlc/dlc.go
+
+      - name: Download dependencies and build
+        run: |
+          go mod download
+          go build -o geosite .
+
+      - name: Verify binary
+        run: |
+          ls -lh geosite
+          ./geosite --help || true
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: geosite
+          path: geosite
