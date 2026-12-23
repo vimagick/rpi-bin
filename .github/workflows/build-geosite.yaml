@@ -54,7 +54,7 @@ jobs:
       - name: Download dependencies and build
         run: |
           go mod download
-          go build -o geosite .
+          go build -ldflags="-s -w" -o geosite .
 
       - name: Verify binary
         run: |
